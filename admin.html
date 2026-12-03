@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrativo — Mi Cochino Amor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Poppins:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400..700,0..1"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "brand-neon": "#FF007F",
+            "brand-blush": "#F5BBD9",
+            "canvas-bg": "#FFF9FC",
+            "surface-card": "#FFFFFF",
+            "surface-muted": "#F7EEF3",
+            "ink-primary": "#171115",
+            "ink-muted": "#5C4C54",
+            primary: "#C20062",
+            "primary-hover": "#A30052",
+            secondary: "#0E6F3A",
+            "secondary-hover": "#0A562C"
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page-shell min-h-screen">
+  <header class="site-header sticky top-0 z-30">
+    <div class="site-container flex items-center justify-between gap-3 py-2.5">
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="header-logo-frame">
+          <img src="img/logo.jpg" alt="Logo Mi Cochino Amor" />
+        </div>
+        <span class="rounded-full border-2 border-ink-primary bg-brand-blush px-2.5 py-0.5 text-[11px] font-bold uppercase text-ink-primary">
+          Admin
+        </span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="btn-volver-menu">
+          <span class="material-symbols-outlined text-base">storefront</span>
+          <span>Ver tienda</span>
+        </a>
+        <button type="button" class="js-logout-btn hidden nav-pill">
+          <span class="material-symbols-outlined text-base">logout</span>
+          <span>Salir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-container py-6">
+    <!-- PANTALLA DE LOGIN -->
+    <section class="js-login-section mx-auto max-w-md">
+      <div class="card-pop bg-surface-card p-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-primary">Acceso restringido</p>
+        <h1 class="font-display-brand mt-1 text-2xl text-ink-primary">PANEL DEL NEGOCIO</h1>
+        <p class="mt-1 text-xs text-ink-muted">
+          Inicia sesión para editar platos, subir fotos, cambiar horarios o cerrar el local.
+        </p>
+
+        <form class="js-login-form mt-5 space-y-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Correo electrónico
+              <input type="email" required placeholder="admin@micochinoamor.com" class="js-login-email input-pop mt-1" />
+            </label>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Contraseña
+              <input type="password" required placeholder="••••••••" class="js-login-pass input-pop mt-1" />
+            </label>
+          </div>
+
+          <p class="js-login-error hidden rounded-lg bg-brand-blush p-2.5 text-xs font-bold text-primary"></p>
+
+          <button type="submit" class="js-login-submit btn-pop-primary py-2.5 text-sm">
+            Entrar al panel
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD ADMINISTRATIVO -->
+    <section class="js-dashboard-section hidden space-y-6">
+      <!-- Mensaje de estado / feedback -->
+      <div class="js-toast hidden fixed bottom-4 right-4 z-50 rounded-xl border-2 border-ink-primary bg-secondary px-4 py-2.5 text-xs font-bold text-white shadow-lg"></div>
+
+      <!-- BLOQUE 1: ESTADO DEL LOCAL Y HORARIOS -->
+      <div class="card-pop bg-surface-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink-primary/10 pb-3">
+          <div>
+            <h2 class="font-display-brand text-lg sm:text-xl text-ink-primary">ESTADO Y HORARIO DEL LOCAL</h2>
+            <p class="text-xs text-ink-muted">Si hoy no trabajan, apaga el interruptor para bloquear pedidos al instante.</p>
+          </div>
+          <span class="js-admin-status-pill status-badge">...</span>
+        </div>
+
+        <form class="js-config-form mt-4 grid grid-cols-1 gap-4 md:grid-cols-12">
+          <div class="md:col-span-12 flex items-center justify-between rounded-xl border-2 border-ink-primary bg-surface-muted p-3.5">
+            <div>
+              <p class="text-sm font-bold text-ink-primary">Recibir pedidos hoy</p>
+              <p class="text-xs text-ink-muted">Desactívalo si el local está cerrado por día libre o emergencia.</p>
+            </div>
+            <label class="inline-flex cursor-pointer items-center gap-2">
+              <input type="checkbox" class="js-cfg-open h-5 w-5 accent-primary" />
+              <span class="js-cfg-open-label text-xs font-bold uppercase text-ink-primary">Activado</span>
+            </label>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Hora apertura
+              <input type="time" required class="js-cfg-open-time input-pop mt-1" />
+            </label>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Hora cierre
+              <input type="time" required class="js-cfg-close-time input-pop mt-1" />
+            </label>
+          </div>
+
+          <div class="md:col-span-6">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Texto visible del horario
+              <input type="text" required placeholder="Todos los días · 11:30 am a 11:30 pm" class="js-cfg-text input-pop mt-1" />
+            </label>
+          </div>
+
+          <div class="md:col-span-6">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              WhatsApp de pedidos (con código de país, sin +)
+              <input type="text" required placeholder="584245737782" class="js-cfg-whatsapp input-pop mt-1" />
+            </label>
+          </div>
+
+          <div class="md:col-span-6 flex items-end justify-end">
+            <button type="submit" class="js-cfg-save btn-pop-whatsapp w-full sm:w-auto">
+              Guardar horario y estado
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BLOQUE 2: AGREGAR O EDITAR PRODUCTO -->
+      <div class="card-pop bg-surface-card p-4 sm:p-5">
+        <div class="flex items-center justify-between border-b-2 border-ink-primary/10 pb-3">
+          <h2 class="js-form-heading font-display-brand text-lg sm:text-xl text-ink-primary">
+            AGREGAR NUEVO PRODUCTO
+          </h2>
+          <button type="button" class="js-cancel-edit hidden text-xs font-bold text-primary underline">
+            Cancelar edición
+          </button>
+        </div>
+
+        <form class="js-product-form mt-4 grid grid-cols-1 gap-4 md:grid-cols-12">
+          <input type="hidden" class="js-prod-id" />
+
+          <div class="md:col-span-5">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Nombre del producto
+              <input type="text" required placeholder="Ej. Cochino Especial" class="js-prod-name input-pop mt-1" />
+            </label>
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Categoría
+              <select class="js-prod-category input-pop mt-1">
+                <option value="Platos">Platos</option>
+                <option value="Entradas">Entradas</option>
+                <option value="Refrescos">Refrescos</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Precio base (COP)
+              <input type="number" min="0" step="500" required placeholder="24000" class="js-prod-price input-pop mt-1" />
+            </label>
+          </div>
+
+          <div class="md:col-span-12">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Descripción corta
+              <input type="text" placeholder="Ingredientes o detalles del plato..." class="js-prod-desc input-pop mt-1" />
+            </label>
+          </div>
+
+          <!-- Opciones dinámicas según categoría -->
+          <div class="js-prod-extra-fields md:col-span-12 rounded-xl border-2 border-ink-primary/15 bg-surface-muted p-3.5 space-y-3">
+            <!-- Renderizado por admin.js -->
+          </div>
+
+          <!-- Subida de foto -->
+          <div class="md:col-span-8">
+            <label class="block text-xs font-bold uppercase text-ink-primary">
+              Foto del producto (subir desde galería o PC)
+              <input type="file" accept="image/*" class="js-prod-file input-pop mt-1" />
+            </label>
+            <input type="hidden" class="js-prod-current-img" />
+          </div>
+
+          <div class="md:col-span-4 flex items-end justify-end">
+            <button type="submit" class="js-prod-submit btn-pop-primary py-2.5 text-sm">
+              Guardar producto
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- BLOQUE 3: LISTA DE PRODUCTOS DEL MENÚ -->
+      <div class="card-pop bg-surface-card p-4 sm:p-5">
+        <h2 class="font-display-brand text-lg sm:text-xl text-ink-primary border-b-2 border-ink-primary/10 pb-3">
+          PRODUCTOS EN EL MENÚ
+        </h2>
+
+        <div class="js-admin-products-list mt-4 space-y-3">
+          <p class="text-xs text-ink-muted">Cargando productos...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
