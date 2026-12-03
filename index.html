@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Cochino Amor — Menú y Pedidos</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Pacifico&family=Poppins:wght@400;500;600;700&family=Space+Mono:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400..700,0..1"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "brand-neon": "#FF007F",
+            "brand-blush": "#F5BBD9",
+            "canvas-bg": "#FFF9FC",
+            "surface-card": "#FFFFFF",
+            "surface-muted": "#F7EEF3",
+            "ink-primary": "#171115",
+            "ink-muted": "#5C4C54",
+            primary: "#C20062",
+            "primary-hover": "#A30052",
+            secondary: "#0E6F3A",
+            "secondary-hover": "#0A562C"
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- CSS propio -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page-shell min-h-screen">
+  <!-- Header adaptable con logo en imagen -->
+  <header class="site-header sticky top-0 z-30">
+    <div class="site-container flex items-center justify-between gap-3 py-2">
+      <button type="button" class="js-go-menu brand-logo flex items-center text-left" aria-label="Inicio Mi Cochino Amor">
+        <div class="header-logo-frame">
+          <img
+            src="img/logo.jpg"
+            alt="Logo Mi Cochino Amor"
+            onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';"
+          />
+          <span class="header-logo-fallback" style="display: none;">
+            <span class="material-symbols-outlined text-base text-primary">image</span>
+            <span>img/logo.jpg</span>
+          </span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="hidden sm:inline-block rounded-full border-2 border-ink-primary bg-brand-blush px-3 py-1 text-xs font-bold uppercase tracking-wide text-ink-primary">
+          Barrio Obrero
+        </span>
+
+        <button type="button" class="js-go-menu nav-pill is-active">
+          <span class="material-symbols-outlined text-base">restaurant_menu</span>
+          <span>Menú</span>
+        </button>
+
+        <button type="button" class="js-go-order nav-pill">
+          <span class="material-symbols-outlined text-base">shopping_bag</span>
+          <span>Pedido</span>
+          <span class="js-header-count order-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="site-container pt-5 pb-24 md:pb-12">
+    <!-- VISTA 1: CATÁLOGO DE PRODUCTOS -->
+    <section class="js-menu-view" aria-label="Catálogo de productos">
+      <!-- Bloque superior: espacio para foto del negocio + estado abierto/cerrado y horario -->
+      <div class="hero-banner mb-5">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
+          <!-- Espacio preparado para imagen del negocio -->
+          <div class="business-photo-frame md:col-span-5">
+            <img
+              class="js-business-photo"
+              src="img/negocio.jpg"
+              alt="Foto del negocio Mi Cochino Amor"
+              onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+            />
+            <div class="image-placeholder-box" style="display: none;">
+              <span class="material-symbols-outlined text-2xl text-primary">storefront</span>
+              <span class="text-xs font-bold">Espacio para foto del negocio</span>
+              <span class="image-placeholder-path">img/negocio.jpg</span>
+            </div>
+          </div>
+
+          <!-- Estado Abierto/Cerrado, Horario y Botón Ir al pedido -->
+          <div class="md:col-span-7 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="js-status-badge status-badge">Cargando horario...</span>
+                <span class="rounded-full border border-ink-primary bg-surface-card px-2.5 py-0.5 text-[11px] font-bold text-ink-primary">
+                  Barrio Obrero
+                </span>
+              </div>
+
+              <div class="mt-2.5 rounded-xl border-2 border-ink-primary bg-surface-card p-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-primary">
+                  Horario de atención
+                </p>
+                <p class="js-schedule-text mt-0.5 text-xs sm:text-sm font-semibold text-ink-primary">
+                  Cargando...
+                </p>
+                <p class="js-closed-notice mt-1.5 hidden text-xs font-bold text-primary">
+                  El negocio está cerrado en este momento. Puedes ver el menú, pero no se pueden realizar pedidos.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex justify-start md:justify-end">
+              <button type="button" class="js-go-order btn-ir-pedido">
+                <span>Ir al pedido</span>
+                <span class="js-banner-count font-price">(0)</span>
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros de categoría -->
+      <nav aria-label="Categorías" class="mb-5">
+        <div class="js-category-filters no-scrollbar flex gap-2 overflow-x-auto pb-1">
+          <!-- Renderizado por app.js -->
+        </div>
+      </nav>
+
+      <!-- Grilla adaptable: 2 cols en móvil, 3 en tablet, 4 en escritorio -->
+      <div class="js-menu-grid grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <p class="col-span-full text-center text-sm font-semibold text-ink-muted py-8">
+          Cargando menú...
+        </p>
+      </div>
+    </section>
+
+    <section class="js-location-section mt-8" aria-label="Ubicación del negocio">
+      <div class="card-pop overflow-hidden bg-surface-card p-4 sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-primary">
+              Encuéntranos
+            </p>
+            <h2 class="font-display-brand text-lg sm:text-xl text-ink-primary">
+              UBICACIÓN · ENTRE CALLES 12 Y 13, CARRERA 19
+            </h2>
+          </div>
+
+          <a
+            href="https://www.google.com/maps/place/Mi+Cochino+Amor/@7.7729106,-72.2208615,511m/data=!3m1!1e3!4m6!3m5!1s0x8e666d00289b5147:0x1a159509910be145!8m2!3d7.7728759!4d-72.2193065!16s%2Fg%2F11wc085lg0?entry=ttu&g_ep=EgoyMDI2MTEzMC4wIKXMDSoASAFQAw%3D%3D"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-volver-menu text-xs"
+          >
+            <span class="material-symbols-outlined text-base">near_me</span>
+            <span>Abrir en Google Maps</span>
+          </a>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border-2 border-ink-primary bg-surface-muted">
+          <iframe
+            title="Mapa de ubicación Mi Cochino Amor"
+            src="https://maps.google.com/maps?q=7.7728759,-72.2193065&t=&z=17&ie=UTF8&iwloc=&output=embed"
+            class="h-60 sm:h-72 w-full border-0 block"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: SECCIÓN DE PEDIDO -->
+    <section class="js-order-view hidden" aria-label="Resumen y envío de pedido">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-primary">
+            Paso final · Confirmación
+          </p>
+          <h2 class="font-display-brand mt-0.5 text-2xl sm:text-3xl text-ink-primary">
+            TU PEDIDO
+          </h2>
+        </div>
+
+        <button type="button" class="js-go-menu btn-volver-menu">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+          <span>Seguir eligiendo productos</span>
+        </button>
+      </div>
+
+      <div class="js-order-closed-banner mb-4 hidden rounded-xl border-2 border-ink-primary bg-brand-blush p-3.5 text-xs sm:text-sm font-bold text-ink-primary">
+        El negocio se encuentra cerrado ahorita. No es posible enviar pedidos hasta que abra nuevamente.
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Lista de productos personalizados -->
+        <div class="card-pop bg-surface-card p-4 sm:p-5 lg:col-span-7">
+          <div class="flex items-center justify-between border-b-2 border-ink-primary/10 pb-3">
+            <h3 class="font-display-brand text-base sm:text-lg text-ink-primary">
+              PRODUCTOS SELECCIONADOS
+            </h3>
+            <button
+              type="button"
+              class="js-clear-order text-xs font-bold text-primary underline underline-offset-2 hover:text-primary-hover"
+            >
+              Vaciar todo
+            </button>
+          </div>
+
+          <div class="js-order-items mt-4 space-y-3">
+            <!-- Renderizado por app.js -->
+          </div>
+        </div>
+
+        <!-- Datos del cliente y envío por WhatsApp -->
+        <div class="card-pop bg-surface-card p-4 sm:p-5 lg:col-span-5 h-fit">
+          <h3 class="font-display-brand text-base sm:text-lg text-ink-primary border-b-2 border-ink-primary/10 pb-3">
+            DATOS DE ENTREGA
+          </h3>
+
+          <div class="mt-4 space-y-3">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wide text-ink-primary">
+                Tu nombre
+                <input
+                  type="text"
+                  placeholder="Ej. Dimas"
+                  class="js-customer-name input-pop mt-1"
+                />
+              </label>
+            </div>
+
+            <!-- Aviso en lugar de campo de dirección -->
+            <div class="rounded-xl border-2 border-ink-primary bg-surface-muted p-3 text-xs leading-relaxed text-ink-primary">
+              <span class="font-bold text-primary">Aviso de delivery:</span>
+              La dirección de entrega se enviará y coordinará directamente por WhatsApp para sumarle el costo del delivery.
+            </div>
+          </div>
+
+          <div class="mt-5 border-t-2 border-dashed border-ink-primary/25 pt-4 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wide text-ink-muted">Total parcial</span>
+            <span class="js-order-total font-price text-lg font-bold text-ink-primary">0 COP</span>
+          </div>
+
+          <button type="button" class="js-send-whatsapp btn-pop-whatsapp mt-4 w-full flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-lg">chat</span>
+            <span class="js-send-whatsapp-label">Enviar pedido por WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pie discreto con acceso al panel administrativo -->
+    <footer class="mt-10 border-t border-ink-primary/15 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+      <span>Mi Cochino Amor · Barrio Obrero</span>
+      <a href="admin.html" class="font-semibold underline underline-offset-2 hover:text-primary">
+        Administración
+      </a>
+    </footer>
+  </div>
+
+  <!-- Barra flotante inferior en móvil -->
+  <div class="mobile-bottom-bar md:hidden">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <span class="block text-[11px] font-semibold text-ink-muted">
+          <span class="js-mobile-items-count font-price font-bold text-ink-primary">0</span> productos
+        </span>
+        <span class="js-mobile-total font-price text-sm font-bold text-ink-primary">0 COP</span>
+      </div>
+
+      <button type="button" class="js-go-order btn-pop-primary-compact flex items-center gap-1.5">
+        <span>Ver pedido</span>
+        <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL DE PERSONALIZACIÓN POR PRODUCTO -->
+  <div class="js-product-modal modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel card-pop bg-surface-card">
+      <div class="relative">
+        <div class="js-modal-image-box modal-image-frame"></div>
+        <button
+          type="button"
+          aria-label="Cerrar ventana"
+          class="js-close-modal modal-close-btn"
+        >
+          <span class="material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="js-modal-category inline-block rounded-full bg-surface-muted px-2.5 py-0.5 text-[10px] font-bold uppercase text-ink-muted"></span>
+            <h3 id="modal-title" class="js-modal-title font-display-brand mt-1 text-lg sm:text-xl text-ink-primary"></h3>
+          </div>
+          <span class="js-modal-unit-price font-price text-sm sm:text-base font-bold text-primary shrink-0"></span>
+        </div>
+
+        <p class="js-modal-desc mt-1.5 text-xs leading-relaxed text-ink-muted"></p>
+
+        <div class="js-modal-options mt-4 space-y-4"></div>
+
+        <div class="mt-5 flex items-center gap-3 border-t-2 border-ink-primary/10 pt-4">
+          <div class="flex items-center gap-2 rounded-xl border-2 border-ink-primary bg-surface-muted px-2 py-1.5">
+            <button
+              type="button"
+              aria-label="Disminuir cantidad"
+              class="js-modal-dec flex h-7 w-7 items-center justify-center rounded-lg border border-ink-primary bg-surface-card text-sm font-bold text-ink-primary"
+            >
+              -
+            </button>
+            <span class="js-modal-qty font-price min-w-[1.5rem] text-center text-sm font-bold text-ink-primary">1</span>
+            <button
+              type="button"
+              aria-label="Aumentar cantidad"
+              class="js-modal-inc flex h-7 w-7 items-center justify-center rounded-lg border border-ink-primary bg-primary text-sm font-bold text-white"
+            >
+              +
+            </button>
+          </div>
+
+          <button type="button" class="js-modal-confirm btn-pop-primary flex-1 py-2.5">
+            <span class="js-modal-confirm-text">Agregar · </span>
+            <span class="js-modal-total font-price">0 COP</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
